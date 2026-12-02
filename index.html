@@ -342,6 +342,7 @@
     }
 
     /* --- Print & PDF Export Rules (Strictly 1 A4 Page) --- */
+/* --- Print & PDF Export Rules (Strictly 1 A4 Page, Reduced Bottom Space) --- */
     @media print {
       @page { size: A4; margin: 0; }
       html, body {
@@ -360,7 +361,7 @@
       input::placeholder { color: transparent !important; }
       input[readonly] { background: transparent !important; }
       .aid-options { background: transparent !important; border: none !important; padding: 0 !important; }
-      .swap-divider { background: transparent !important; border-bottom: 1px solid #333; border-right: none; padding: 2px 0; color: #000 !important; }
+      .swap-divider { background: transparent !important; border-bottom: 1px solid #333; border-right: none; padding: 3px 0; color: #000 !important; }
       .aid-note { display: none !important; }
 
       /* Hide unselected checkboxes/radios & their related data in print */
@@ -376,10 +377,10 @@
         border-bottom-color: #333 !important;
       }
 
-      /* --- 1. Standard PC Print --- */
+      /* --- 1. Standard PC Print (+2 to 3 lines vertical fill) --- */
       .page-container {
         box-shadow: none !important;
-        padding: 8mm 12mm !important;
+        padding: 9mm 12mm !important;
         width: 210mm !important;
         height: 297mm !important;
         max-height: 297mm !important;
@@ -389,81 +390,81 @@
         left: auto !important;
         margin: 0 auto !important;
         overflow: hidden !important;
-        transform: scale(0.98) !important;
+        transform: scale(0.99) !important;
         transform-origin: top center !important;
         page-break-after: avoid !important;
         page-break-before: avoid !important;
         page-break-inside: avoid !important;
       }
-      .signatures-container { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; justify-content: space-between !important; width: 100% !important; margin-top: 15px !important; }
+      .signatures-container { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; justify-content: space-between !important; width: 100% !important; margin-top: 22px !important; }
       .sig-card { width: 48% !important; }
-      .grid-3 { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; justify-content: space-between !important; margin-bottom: 8px !important; }
+      .grid-3 { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; justify-content: space-between !important; margin-bottom: 10px !important; }
       .grid-3 > div { width: 32% !important; }
-      .grid-2 { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; justify-content: space-between !important; margin-bottom: 8px !important; }
+      .grid-2 { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; justify-content: space-between !important; margin-bottom: 10px !important; }
       .grid-2 > div { width: 48% !important; }
-      .inline-field { flex-wrap: nowrap !important; margin-bottom: 8px !important; }
+      .inline-field { flex-wrap: nowrap !important; margin-bottom: 10px !important; }
       .table-grid { display: table !important; width: 100% !important; white-space: normal !important; }
 
       body, input, select, th, td, label, .sig-card h4 { font-size: 13px !important; }
-      .form-title { margin: 10px 0 !important; font-size: 18px !important; }
-      .salutation { margin-bottom: 10px !important; line-height: 1.6 !important; }
-      .section-title { margin-top: 12px !important; margin-bottom: 8px !important; font-size: 14px !important; }
-      .notice-box { margin: 10px 0 !important; line-height: 1.5 !important; font-size: 12px !important; }
-      .checkbox-group { margin: 10px 0 !important; padding: 6px !important; }
-      .table-grid th, .table-grid td { padding: 5px !important; }
-      .header-image-container img { max-height: 110px !important; }
-      canvas { border: none !important; background: transparent !important; height: 60px !important; max-height: 60px !important; width: 100% !important; object-fit: contain !important; }
+      .form-title { margin: 12px 0 !important; font-size: 18px !important; }
+      .salutation { margin-bottom: 14px !important; line-height: 1.75 !important; }
+      .section-title { margin-top: 14px !important; margin-bottom: 10px !important; font-size: 14px !important; }
+      .notice-box { margin: 14px 0 !important; line-height: 1.6 !important; font-size: 12px !important; }
+      .checkbox-group { margin: 12px 0 !important; padding: 7px !important; }
+      .table-grid th, .table-grid td { padding: 7px 5px !important; }
+      .header-image-container img { max-height: 120px !important; }
+      canvas { border: none !important; background: transparent !important; height: 70px !important; max-height: 70px !important; width: 100% !important; object-fit: contain !important; }
 
-      /* --- 2. Standard Mobile Print --- */
+      /* --- 2. Standard Mobile Print (+2 to 3 lines vertical fill) --- */
       body.mobile-print .page-container {
         width: 100% !important;
-        padding: 4mm 8mm !important;
-        transform: scale(0.88) !important;
+        padding: 6mm 8mm !important;
+        transform: scale(0.93) !important;
       }
-      body.mobile-print .signatures-container { margin-top: 5px !important; }
-      body.mobile-print .grid-3, body.mobile-print .grid-2, body.mobile-print .inline-field { margin-bottom: 4px !important; }
-      body.mobile-print, body.mobile-print input, body.mobile-print select, body.mobile-print th, body.mobile-print td, body.mobile-print label, body.mobile-print .sig-card h4 { font-size: 12px !important; }
-      body.mobile-print .form-title { margin: 5px 0 !important; font-size: 16px !important; }
-      body.mobile-print .salutation { margin-bottom: 5px !important; line-height: 1.4 !important; }
-      body.mobile-print .section-title { margin-top: 6px !important; margin-bottom: 4px !important; font-size: 13px !important; }
-      body.mobile-print .notice-box { margin: 6px 0 !important; line-height: 1.3 !important; font-size: 11px !important; }
-      body.mobile-print .checkbox-group { margin: 5px 0 !important; padding: 2px !important; }
-      body.mobile-print .table-grid th, body.mobile-print .table-grid td { padding: 4px !important; }
-      body.mobile-print .header-image-container img { max-height: 85px !important; }
-      body.mobile-print canvas { height: 50px !important; max-height: 50px !important; }
+      body.mobile-print .signatures-container { margin-top: 12px !important; }
+      body.mobile-print .grid-3, body.mobile-print .grid-2, body.mobile-print .inline-field { margin-bottom: 6px !important; }
+      body.mobile-print, body.mobile-print input, body.mobile-print select, body.mobile-print th, body.mobile-print td, body.mobile-print label, body.mobile-print .sig-card h4 { font-size: 12.5px !important; }
+      body.mobile-print .form-title { margin: 7px 0 !important; font-size: 16.5px !important; }
+      body.mobile-print .salutation { margin-bottom: 8px !important; line-height: 1.55 !important; }
+      body.mobile-print .section-title { margin-top: 8px !important; margin-bottom: 6px !important; font-size: 13px !important; }
+      body.mobile-print .notice-box { margin: 10px 0 !important; line-height: 1.45 !important; font-size: 11.5px !important; }
+      body.mobile-print .checkbox-group { margin: 7px 0 !important; padding: 4px !important; }
+      body.mobile-print .table-grid th, body.mobile-print .table-grid td { padding: 5px 4px !important; }
+      body.mobile-print .header-image-container img { max-height: 95px !important; }
+      body.mobile-print canvas { height: 60px !important; max-height: 60px !important; }
 
-      /* --- 3. Swap Mode ("مبادلة") Compact Print (Strictly 1 Page) --- */
+      /* --- 3. Swap Mode ("مبادلة") Print (+2 to 3 lines fill, Strictly 1 Page) --- */
       body.swap-mode .page-container {
-        padding: 4mm 10mm !important;
-        transform: scale(0.96) !important;
+        padding: 5mm 10mm !important;
+        transform: scale(0.98) !important;
       }
       body.mobile-print.swap-mode .page-container {
         width: 100% !important;
-        padding: 3mm 6mm !important;
-        transform: scale(0.86) !important;
+        padding: 4mm 6mm !important;
+        transform: scale(0.91) !important;
       }
-      body.swap-mode .header-image-container { margin-bottom: 2px !important; }
-      body.swap-mode .header-image-container img { max-height: 65px !important; }
-      body.swap-mode .form-title { margin: 2px 0 4px 0 !important; font-size: 14px !important; }
-      body.swap-mode .salutation { margin-bottom: 3px !important; line-height: 1.25 !important; font-size: 10.5px !important; }
-      body.swap-mode .checkbox-group { margin: 2px 0 !important; padding: 2px 6px !important; }
-      body.swap-mode .inline-field { margin-bottom: 2px !important; }
+      body.swap-mode .header-image-container { margin-bottom: 3px !important; }
+      body.swap-mode .header-image-container img { max-height: 75px !important; }
+      body.swap-mode .form-title { margin: 4px 0 6px 0 !important; font-size: 14.5px !important; }
+      body.swap-mode .salutation { margin-bottom: 5px !important; line-height: 1.35 !important; font-size: 10.5px !important; }
+      body.swap-mode .checkbox-group { margin: 4px 0 !important; padding: 3px 6px !important; }
+      body.swap-mode .inline-field { margin-bottom: 4px !important; }
       body.swap-mode .inline-field input { padding: 1px !important; }
-      body.swap-mode .grid-3 { margin-bottom: 2px !important; gap: 8px !important; }
+      body.swap-mode .grid-3 { margin-bottom: 4px !important; gap: 8px !important; }
       body.swap-mode .form-group { flex-direction: row !important; align-items: center !important; gap: 4px !important; }
       body.swap-mode .form-group label { white-space: nowrap !important; }
       body.swap-mode .form-group input { width: 100% !important; min-width: 0 !important; padding: 1px !important; }
-      body.swap-mode .party-separator { margin: 3px 0 !important; }
-      body.swap-mode .section-title { margin-top: 4px !important; margin-bottom: 2px !important; font-size: 11px !important; }
-      body.swap-mode .swap-divider { margin: 4px 0 3px 0 !important; font-size: 11px !important; }
-      body.swap-mode .table-grid { margin: 2px 0 !important; }
-      body.swap-mode .table-grid th, body.swap-mode .table-grid td { padding: 2px 3px !important; font-size: 10px !important; }
-      body.swap-mode .aid-row { margin: 2px 0 !important; gap: 8px !important; }
-      body.swap-mode .grid-2 { margin-bottom: 2px !important; gap: 8px !important; }
-      body.swap-mode .notice-box { margin: 3px 0 !important; line-height: 1.2 !important; font-size: 9.5px !important; }
-      body.swap-mode .signatures-container { margin-top: 4px !important; }
-      body.swap-mode .sig-card h4 { margin-bottom: 2px !important; font-size: 11px !important; }
-      body.swap-mode canvas { height: 40px !important; max-height: 40px !important; }
+      body.swap-mode .party-separator { margin: 5px 0 !important; }
+      body.swap-mode .section-title { margin-top: 6px !important; margin-bottom: 4px !important; font-size: 11px !important; }
+      body.swap-mode .swap-divider { margin: 6px 0 4px 0 !important; font-size: 11px !important; }
+      body.swap-mode .table-grid { margin: 3px 0 !important; }
+      body.swap-mode .table-grid th, body.swap-mode .table-grid td { padding: 4px 3px !important; font-size: 10px !important; }
+      body.swap-mode .aid-row { margin: 3px 0 !important; gap: 8px !important; }
+      body.swap-mode .grid-2 { margin-bottom: 4px !important; gap: 8px !important; }
+      body.swap-mode .notice-box { margin: 6px 0 !important; line-height: 1.35 !important; font-size: 9.5px !important; }
+      body.swap-mode .signatures-container { margin-top: 8px !important; }
+      body.swap-mode .sig-card h4 { margin-bottom: 3px !important; font-size: 11px !important; }
+      body.swap-mode canvas { height: 48px !important; max-height: 48px !important; }
       body.swap-mode,
       body.swap-mode input,
       body.swap-mode select,
