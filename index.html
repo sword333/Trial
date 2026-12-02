@@ -13,7 +13,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>طلب تسجيل تصرف قانوني - وزارة الإسكان والتخطيط العمراني</title>
-  <style>
+  
+     <style>
     :root {
       --primary-color: #1e3a5f;
       --border-color: #333;
@@ -115,6 +116,19 @@
       margin: 8px 0;
       border-bottom: 1px dashed #ccc;
     }
+
+    /* --- Important Party / Proxy Highlight (Red + Bold on Screen) --- */
+    .important-party,
+    .important-party strong,
+    .important-party label,
+    .important-party input:not([type="checkbox"]):not([type="radio"]) {
+      color: #dc2626 !important;
+      font-weight: 800 !important;
+    }
+    .important-party input:not([type="checkbox"]):not([type="radio"]) {
+      border-bottom-color: #dc2626 !important;
+    }
+
     .section-title {
       font-size: 14px;
       font-weight: bold;
@@ -226,7 +240,6 @@
     }
     input[readonly] {
       background-color: #f8fafc !important;
-      color: #1e293b;
     }
 
     .notice-box {
@@ -264,14 +277,23 @@
       cursor: pointer;
       margin-top: 5px;
     }
+
+    /* --- Creator Logo (White, No Background, Screen Only) --- */
     .credit-footer {
-      font-size: 12px;
-      color: #555;
-      font-weight: bold;
-      text-align: left;
-      margin-top: 40px;
-      margin-bottom: 10px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-top: 25px;
+      margin-bottom: 5px;
+      background: transparent;
     }
+    .creator-logo-svg {
+      width: 64px;
+      height: 64px;
+      background: transparent;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+    }
+
     .actions-bar {
       position: fixed;
       bottom: 20px;
@@ -338,8 +360,21 @@
       input::placeholder { color: transparent !important; }
       input[readonly] { background: transparent !important; }
       .aid-options { background: transparent !important; border: none !important; padding: 0 !important; }
-      .swap-divider { background: transparent !important; border-bottom: 1px solid #333; border-right: none; padding: 2px 0; }
+      .swap-divider { background: transparent !important; border-bottom: 1px solid #333; border-right: none; padding: 2px 0; color: #000 !important; }
       .aid-note { display: none !important; }
+
+      /* Hide unselected checkboxes/radios & their related data in print */
+      .print-hide { display: none !important; }
+
+      /* Important Party / Proxy becomes BOLD ONLY (black, no red) on print */
+      .important-party,
+      .important-party strong,
+      .important-party label,
+      .important-party input:not([type="checkbox"]):not([type="radio"]) {
+        color: #000000 !important;
+        font-weight: 800 !important;
+        border-bottom-color: #333 !important;
+      }
 
       /* --- 1. Standard PC Print --- */
       .page-container {
@@ -474,48 +509,73 @@
     يرجى التكرم بالموافقة على إتمام إجراءات تسجيل التصرف القانوني المذكور أدناه:
   </div>
 
+
   <div class="checkbox-group">
     <label class="checkbox-item"><input type="radio" name="action_type" value="بيع" onchange="handleActionChange()"> بيع</label>
     <label class="checkbox-item"><input type="radio" name="action_type" value="هبه" onchange="handleActionChange()"> هبه</label>
     <label class="checkbox-item"><input type="radio" name="action_type" value="مبادلة" onchange="handleActionChange()"> مبادلة</label>
-      </div>
+  </div>
 
-  <!-- First Party -->
-  <div class="inline-field">
-    <strong id="p1_label">الطرف الأول: البائع أو المتنازل</strong> <input type="text" id="p1_name" style="flex-grow: 1;">
+  <!-- First Party (Important by default) -->
+  <div id="p1_block" class="important-party">
+    <div class="inline-field">
+      <strong id="p1_label">الطرف الأول: البائع أو المتنازل</strong> <input type="text" id="p1_name" style="flex-grow: 1;">
+    </div>
+    <div class="grid-3">
+      <div class="form-group"><label>رقم البطاقة الشخصية</label><input type="text" id="p1_id"></div>
+      <div class="form-group"><label>العنوان الدائم</label><input type="text" id="p1_address"></div>
+      <div class="form-group"><label>رقم الهاتف:</label><input type="tel" id="p1_phone"></div>
+    </div>
   </div>
-  <div class="grid-3">
-    <div class="form-group"><label>رقم البطاقة الشخصية</label><input type="text" id="p1_id"></div>
-    <div class="form-group"><label>العنوان الدائم</label><input type="text" id="p1_address"></div>
-    <div class="form-group"><label>رقم الهاتف:</label><input type="tel" id="p1_phone"></div>
-  </div>
-  <div class="inline-field">
-    <strong id="w1_label">وكيل الطرف الأول (</strong> <input type="text" id="w1_name" style="width: 250px;"> <strong>)</strong>
-  </div>
-  <div class="grid-3">
-    <div class="form-group"><label>رقم البطاقة الشخصية</label><input type="text" id="w1_id"></div>
-    <div class="form-group"><label>العنوان الدائم</label><input type="text" id="w1_address"></div>
-    <div class="form-group"><label>رقم الهاتف:</label><input type="tel" id="w1_phone"></div>
+
+  <!-- First Party Proxy (Checkbox toggled) -->
+  <div id="w1_block" class="proxy-wrapper">
+    <div class="inline-field">
+      <label class="checkbox-item">
+        <input type="checkbox" id="w1_check" onchange="toggleProxy(1)">
+        <strong id="w1_label">وكيل الطرف الأول</strong>
+      </label>
+      <span id="w1_name_wrap" style="display: none; align-items: center; gap: 5px;">
+        <strong>(</strong> <input type="text" id="w1_name" style="width: 250px;"> <strong>)</strong>
+      </span>
+    </div>
+    <div id="w1_fields" class="grid-3" style="display: none;">
+      <div class="form-group"><label>رقم البطاقة الشخصية</label><input type="text" id="w1_id"></div>
+      <div class="form-group"><label>العنوان الدائم</label><input type="text" id="w1_address"></div>
+      <div class="form-group"><label>رقم الهاتف:</label><input type="tel" id="w1_phone"></div>
+    </div>
   </div>
 
   <div class="party-separator"></div>
 
-  <!-- Second Party -->
-  <div class="inline-field">
-    <strong id="p2_label">الطرف الثاني: المشتري أو المتنازل إليه:</strong> <input type="text" id="p2_name" style="flex-grow: 1;">
+  <!-- Second Party (Important by default) -->
+  <div id="p2_block" class="important-party">
+    <div class="inline-field">
+      <strong id="p2_label">الطرف الثاني: المشتري أو المتنازل إليه:</strong> <input type="text" id="p2_name" style="flex-grow: 1;">
+    </div>
+    <div class="grid-3">
+      <div class="form-group"><label>رقم البطاقة الشخصية</label><input type="text" id="p2_id"></div>
+      <div class="form-group"><label>العنوان الدائم</label><input type="text" id="p2_address"></div>
+      <div class="form-group"><label>رقم الهاتف:</label><input type="tel" id="p2_phone"></div>
+    </div>
   </div>
-  <div class="grid-3">
-    <div class="form-group"><label>رقم البطاقة الشخصية</label><input type="text" id="p2_id"></div>
-    <div class="form-group"><label>العنوان الدائم</label><input type="text" id="p2_address"></div>
-    <div class="form-group"><label>رقم الهاتف:</label><input type="tel" id="p2_phone"></div>
-  </div>
-  <div class="inline-field">
-    <strong id="w2_label">وكيل الطرف الثاني (</strong> <input type="text" id="w2_name" style="width: 250px;"> <strong>)</strong>
-  </div>
-  <div class="grid-3">
-    <div class="form-group"><label>رقم البطاقة الشخصية</label><input type="text" id="w2_id"></div>
-    <div class="form-group"><label>العنوان الدائم</label><input type="text" id="w2_address"></div>
-    <div class="form-group"><label>رقم الهاتف:</label><input type="tel" id="w2_phone"></div>
+
+  <!-- Second Party Proxy (Checkbox toggled) -->
+  <div id="w2_block" class="proxy-wrapper">
+    <div class="inline-field">
+      <label class="checkbox-item">
+        <input type="checkbox" id="w2_check" onchange="toggleProxy(2)">
+        <strong id="w2_label">وكيل الطرف الثاني</strong>
+      </label>
+      <span id="w2_name_wrap" style="display: none; align-items: center; gap: 5px;">
+        <strong>(</strong> <input type="text" id="w2_name" style="width: 250px;"> <strong>)</strong>
+      </span>
+    </div>
+    <div id="w2_fields" class="grid-3" style="display: none;">
+      <div class="form-group"><label>رقم البطاقة الشخصية</label><input type="text" id="w2_id"></div>
+      <div class="form-group"><label>العنوان الدائم</label><input type="text" id="w2_address"></div>
+      <div class="form-group"><label>رقم الهاتف:</label><input type="tel" id="w2_phone"></div>
+    </div>
   </div>
 
   <!-- Property 1 Details Table -->
@@ -577,7 +637,7 @@
   </div>
 
   <!-- Housing Aid Selection (Property 1) -->
-  <div class="aid-row">
+  <div id="aid_row_1" class="aid-row">
     <div class="aid-tooltip-wrap" onmouseenter="showAidNote(1)" onmouseleave="hideAidNote(1)">
       <label class="checkbox-item">
         <input type="checkbox" id="aid_check_1" onchange="toggleAidOptions(1)">
@@ -600,57 +660,77 @@
   <div class="section-title" id="desc1-title">وصف العقار</div>
   <div class="grid-2">
     <div>
-      <label class="checkbox-item"><input type="radio" name="property_desc"> أرض فضاء</label>
-      <div class="inline-field" style="margin-top: 8px;">
-        <label class="checkbox-item"><input type="radio" name="property_desc"> مبنى قائم يتكون من:</label>
-        <input type="text" style="flex-grow: 1;">
+      <div class="printable-option">
+        <label class="checkbox-item"><input type="radio" name="property_desc"> أرض فضاء</label>
+      </div>
+      <div class="printable-option">
+        <div class="inline-field" style="margin-top: 8px;">
+          <label class="checkbox-item"><input type="radio" name="property_desc"> مبنى قائم يتكون من:</label>
+          <input type="text" style="flex-grow: 1;">
+        </div>
       </div>
     </div>
     <div>
-      <label class="checkbox-item"><input type="radio" name="broker_status"> تم التصرف بمعرفة وسيط مسجل بالوزارة.</label>
-      <div style="font-size: 11px; margin-right: 25px;">(مرفق نسخة من بطاقة الوسيط)</div>
-      <label class="checkbox-item" style="margin-top: 8px;"><input type="radio" name="broker_status"> تم التصرف بدون وسيط.</label>
+      <div class="printable-option">
+        <label class="checkbox-item"><input type="radio" name="broker_status"> تم التصرف بمعرفة وسيط مسجل بالوزارة.</label>
+        <div style="font-size: 11px; margin-right: 25px;">(مرفق نسخة من بطاقة الوسيط)</div>
+      </div>
+      <div class="printable-option">
+        <label class="checkbox-item" style="margin-top: 8px;"><input type="radio" name="broker_status"> تم التصرف بدون وسيط.</label>
+      </div>
     </div>
   </div>
 
   <!-- SWAP SECTION (Visible automatically when "مبادلة" is chosen) -->
   <div id="swap-section" style="display: none;">
-    <div class="swap-divider">بيانات الطرف الثاني</div>
+    <div class="swap-divider">بيانات المبادلة (عكس الأطراف تلقائياً للعقار الثاني)</div>
 
-    <div class="inline-field">
-      <strong>الطرف الأول: البائع أو المتنازل</strong> <input type="text" id="rev_p1_name" readonly style="flex-grow: 1;">
+    <!-- Reversed First Party (Mirrors Top Second Party) -->
+    <div id="rev_p1_block" class="important-party">
+      <div class="inline-field">
+        <strong>الطرف الأول: البائع أو المتنازل</strong> <input type="text" id="rev_p1_name" readonly style="flex-grow: 1;">
+      </div>
+      <div class="grid-3">
+        <div class="form-group"><label>رقم البطاقة الشخصية</label><input type="text" id="rev_p1_id" readonly></div>
+        <div class="form-group"><label>العنوان الدائم</label><input type="text" id="rev_p1_address" readonly></div>
+        <div class="form-group"><label>رقم الهاتف:</label><input type="tel" id="rev_p1_phone" readonly></div>
+      </div>
     </div>
-    <div class="grid-3">
-      <div class="form-group"><label>رقم البطاقة الشخصية</label><input type="text" id="rev_p1_id" readonly></div>
-      <div class="form-group"><label>العنوان الدائم</label><input type="text" id="rev_p1_address" readonly></div>
-      <div class="form-group"><label>رقم الهاتف:</label><input type="tel" id="rev_p1_phone" readonly></div>
-    </div>
-    <div class="inline-field">
-      <strong>وكيل الطرف الأول (</strong> <input type="text" id="rev_w1_name" readonly style="width: 250px;"> <strong>)</strong>
-    </div>
-    <div class="grid-3">
-      <div class="form-group"><label>رقم البطاقة الشخصية</label><input type="text" id="rev_w1_id" readonly></div>
-      <div class="form-group"><label>العنوان الدائم</label><input type="text" id="rev_w1_address" readonly></div>
-      <div class="form-group"><label>رقم الهاتف:</label><input type="tel" id="rev_w1_phone" readonly></div>
+
+    <div id="rev_w1_block" style="display: none;">
+      <div class="inline-field">
+        <strong>وكيل الطرف الأول (</strong> <input type="text" id="rev_w1_name" readonly style="width: 250px;"> <strong>)</strong>
+      </div>
+      <div class="grid-3">
+        <div class="form-group"><label>رقم البطاقة الشخصية</label><input type="text" id="rev_w1_id" readonly></div>
+        <div class="form-group"><label>العنوان الدائم</label><input type="text" id="rev_w1_address" readonly></div>
+        <div class="form-group"><label>رقم الهاتف:</label><input type="tel" id="rev_w1_phone" readonly></div>
+      </div>
     </div>
 
     <div class="party-separator"></div>
 
-    <div class="inline-field">
-      <strong>الطرف الثاني: المشتري أو المتنازل إليه:</strong> <input type="text" id="rev_p2_name" readonly style="flex-grow: 1;">
+    <!-- Reversed Second Party (Mirrors Top First Party) -->
+    <div id="rev_p2_block" class="important-party">
+      <div class="inline-field">
+        <strong>الطرف الثاني: المشتري أو المتنازل إليه:</strong> <input type="text" id="rev_p2_name" readonly style="flex-grow: 1;">
+      </div>
+      <div class="grid-3">
+        <div class="form-group"><label>رقم البطاقة الشخصية</label><input type="text" id="rev_p2_id" readonly></div>
+        <div class="form-group"><label>العنوان الدائم</label><input type="text" id="rev_p2_address" readonly></div>
+        <div class="form-group"><label>رقم الهاتف:</label><input type="tel" id="rev_p2_phone" readonly></div>
+      </div>
     </div>
-    <div class="grid-3">
-      <div class="form-group"><label>رقم البطاقة الشخصية</label><input type="text" id="rev_p2_id" readonly></div>
-      <div class="form-group"><label>العنوان الدائم</label><input type="text" id="rev_p2_address" readonly></div>
-      <div class="form-group"><label>رقم الهاتف:</label><input type="tel" id="rev_p2_phone" readonly></div>
-    </div>
-    <div class="inline-field">
-      <strong>وكيل الطرف الثاني (</strong> <input type="text" id="rev_w2_name" readonly style="width: 250px;"> <strong>)</strong>
-    </div>
-    <div class="grid-3">
-      <div class="form-group"><label>رقم البطاقة الشخصية</label><input type="text" id="rev_w2_id" readonly></div>
-      <div class="form-group"><label>العنوان الدائم</label><input type="text" id="rev_w2_address" readonly></div>
-      <div class="form-group"><label>رقم الهاتف:</label><input type="tel" id="rev_w2_phone" readonly></div>
+
+    <div id="rev_w2_block" style="display: none;">
+      <div class="inline-field">
+        <strong>وكيل الطرف الثاني (</strong> <input type="text" id="rev_w2_name" readonly style="width: 250px;"> <strong>)</strong>
+      </div>
+      <div class="grid-3">
+        <div class="form-group"><label>رقم البطاقة الشخصية</label><input type="text" id="rev_w2_id" readonly></div>
+        <div class="form-group"><label>العنوان الدائم</label><input type="text" id="rev_w2_address" readonly></div>
+        <div class="form-group"><label>رقم الهاتف:</label><input type="tel" id="rev_w2_phone" readonly></div>
+      </div>
     </div>
 
     <!-- Property 2 Details Table -->
@@ -712,7 +792,7 @@
     </div>
 
     <!-- Housing Aid Selection (Property 2) -->
-    <div class="aid-row">
+    <div id="aid_row_2" class="aid-row">
       <div class="aid-tooltip-wrap" onmouseenter="showAidNote(2)" onmouseleave="hideAidNote(2)">
         <label class="checkbox-item">
           <input type="checkbox" id="aid_check_2" onchange="toggleAidOptions(2)">
@@ -735,16 +815,24 @@
     <div class="section-title">وصف العقار الثاني</div>
     <div class="grid-2">
       <div>
-        <label class="checkbox-item"><input type="radio" name="property_desc_2"> أرض فضاء</label>
-        <div class="inline-field" style="margin-top: 8px;">
-          <label class="checkbox-item"><input type="radio" name="property_desc_2"> مبنى قائم يتكون من:</label>
-          <input type="text" style="flex-grow: 1;">
+        <div class="printable-option">
+          <label class="checkbox-item"><input type="radio" name="property_desc_2"> أرض فضاء</label>
+        </div>
+        <div class="printable-option">
+          <div class="inline-field" style="margin-top: 8px;">
+            <label class="checkbox-item"><input type="radio" name="property_desc_2"> مبنى قائم يتكون من:</label>
+            <input type="text" style="flex-grow: 1;">
+          </div>
         </div>
       </div>
       <div>
-        <label class="checkbox-item"><input type="radio" name="broker_status_2"> تم التصرف بمعرفة وسيط مسجل بالوزارة.</label>
-        <div style="font-size: 11px; margin-right: 25px;">(مرفق نسخة من بطاقة الوسيط)</div>
-        <label class="checkbox-item" style="margin-top: 8px;"><input type="radio" name="broker_status_2"> تم التصرف بدون وسيط.</label>
+        <div class="printable-option">
+          <label class="checkbox-item"><input type="radio" name="broker_status_2"> تم التصرف بمعرفة وسيط مسجل بالوزارة.</label>
+          <div style="font-size: 11px; margin-right: 25px;">(مرفق نسخة من بطاقة الوسيط)</div>
+        </div>
+        <div class="printable-option">
+          <label class="checkbox-item" style="margin-top: 8px;"><input type="radio" name="broker_status_2"> تم التصرف بدون وسيط.</label>
+        </div>
       </div>
     </div>
   </div>
@@ -771,12 +859,26 @@
     </div>
   </div>
 
-  <!-- Form Creator Credit -->
-  <div class="credit-footer">
-    تم عمل النسخة الالكترونية من قبل سيف عامر المعمري
+  <!-- Creator Logo (White, Transparent, Screen Only - Hidden on Exported PDF) -->
+  <div class="credit-footer" title="سيف">
+    <svg class="creator-logo-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="سيف">
+      <g fill="#ffffff">
+        <!-- Pommel & Handle -->
+        <circle cx="100" cy="34" r="7"/>
+        <path d="M95,40 L105,40 L103,64 L97,64 Z"/>
+        <!-- Crossguard -->
+        <path d="M78,69 Q82,62 93,64 L100,68 L107,64 Q118,62 122,69 Q116,74 106,72 L100,77 L94,72 Q84,74 78,69 Z"/>
+        <!-- Right Side: س + ي + Right Blade -->
+        <path d="M101.5,76 L110,76 L110,118 C110,122 113,124 116,124 L117,124 L117,89 L126,86 L126,118 C126,122 129,124 132,124 L133,124 L133,84 L142,81 L142,118 C142,122 145,124 148,124 L149,124 L149,78 L158,75 L158,122 C158,130 151,134 142,134 L112,134 C105,134 101.5,130 101.5,122 Z"/>
+        <!-- Left Side: ف + Left Blade + Sword Tip -->
+        <path fill-rule="evenodd" d="M90,76 L98.5,76 L98.5,122 C98.5,128 96,133 93,134 L98,134 L98,156 Q96,164 94,169 Q91,164 90,155 L90,134 L62,134 C51,134 44,127 44,116 L44,98 L54,95 L54,115 C54,121 58,124 64,124 L89,124 C90,124 90,122 90,118 L90,114 C87,117 82,119 76,119 C66,119 60,112 60,101 C60,90 66,83 76,83 C83,83 88,87 90,93 Z M70,95 C70,89 80,89 80,95 L80,106 C80,112 70,112 70,106 Z"/>
+        <!-- Dots (ف above, ي two dots below) -->
+        <circle cx="74" cy="73" r="5.5"/>
+        <circle cx="111" cy="144" r="5.5"/>
+        <circle cx="125" cy="144" r="5.5"/>
+      </g>
+    </svg>
   </div>
-
-</div>
 
 <!-- Action Buttons -->
 <div class="actions-bar">
@@ -787,9 +889,9 @@
 <!-- ============================================== -->
 <!-- JAVASCRIPT ENGINE (DO NOT EDIT BELOW THIS LINE) -->
 <!-- ============================================== -->
-<script>
+  <script>
   // *** عدّل نص الملاحظة العربية هنا ليظهر عند تمرير المؤشر على خانة المساعدة الإسكانية ***
-  const AID_NOTE_TEXT = "ملاحظة: في حالة وجود قصر يلزم حضور ولي الامر الطبيعي (الاب) او احضار اذن من المحكمة المختصة.";
+  const AID_NOTE_TEXT = "ملاحظة: اختر مبلغ المساعدة الإسكانية أو أدخل المبلغ يدوياً";
 
   // 1. Browser warning, tooltip text setup, & live party sync listeners
   document.addEventListener("DOMContentLoaded", function() {
@@ -801,13 +903,11 @@
       if (banner) banner.style.display = "none";
     }
 
-    // Set Arabic hover note text
     ['aid_note_1', 'aid_note_2'].forEach(function(id) {
       const noteEl = document.getElementById(id);
       if (noteEl) noteEl.textContent = AID_NOTE_TEXT;
     });
 
-    // Live sync top parties to reversed swap fields
     const partyFieldIds = [
       'p1_name', 'p1_id', 'p1_address', 'p1_phone',
       'w1_name', 'w1_id', 'w1_address', 'w1_phone',
@@ -841,7 +941,7 @@
     "السنينة": ["السنينة", "الهرموزي", "الريحاني", "الراكي", "العويدة", "أخرى"]
   };
 
-  // 3. Parameterized Dropdown Logic (Property 1 & Property 2)
+  // 3. Parameterized Dropdown Logic
   function updateWilayats(propNum) {
     const govSelect = document.getElementById("governorate" + propNum).value;
     const wilayatSelect = document.getElementById("wilayat" + propNum);
@@ -877,7 +977,29 @@
     }
   }
 
-  // 4. Housing Aid Hover Tooltip & Selection Logic
+  // 4. Proxy Checkbox Toggle & Highlight Shift
+  function toggleProxy(partyNum) {
+    const check = document.getElementById("w" + partyNum + "_check");
+    const partyBlock = document.getElementById("p" + partyNum + "_block");
+    const proxyBlock = document.getElementById("w" + partyNum + "_block");
+    const nameWrap = document.getElementById("w" + partyNum + "_name_wrap");
+    const fieldsDiv = document.getElementById("w" + partyNum + "_fields");
+
+    if (check.checked) {
+      nameWrap.style.display = "inline-flex";
+      fieldsDiv.style.display = "";
+      partyBlock.classList.remove("important-party");
+      proxyBlock.classList.add("important-party");
+    } else {
+      nameWrap.style.display = "none";
+      fieldsDiv.style.display = "none";
+      proxyBlock.classList.remove("important-party");
+      partyBlock.classList.add("important-party");
+    }
+    syncReversedParties();
+  }
+
+  // 5. Housing Aid Hover Tooltip & Selection Logic
   function showAidNote(propNum) {
     const note = document.getElementById("aid_note_" + propNum);
     if (note && note.textContent.trim() !== "") {
@@ -922,7 +1044,7 @@
     if (customRadio) customRadio.checked = true;
   }
 
-  // 5. Action Type Logic ("هبه" Labels + "مبادلة" Swap Mode)
+  // 6. Action Type Logic ("هبه" Labels + "مبادلة" Swap Mode)
   function handleActionChange() {
     const selected = document.querySelector('input[name="action_type"]:checked');
     const actionValue = selected ? selected.value : "";
@@ -938,14 +1060,14 @@
 
     if (actionValue === "هبه") {
       p1Label.textContent = "الطرف الأول: الواهب";
-      w1Label.textContent = "وكيل الواهب (";
+      w1Label.textContent = "وكيل الواهب";
       p2Label.textContent = "الطرف الثاني: الموهوب له:";
-      w2Label.textContent = "وكيل الموهوب له (";
+      w2Label.textContent = "وكيل الموهوب له";
     } else {
       p1Label.textContent = "الطرف الأول: البائع أو المتنازل";
-      w1Label.textContent = "وكيل الطرف الأول (";
+      w1Label.textContent = "وكيل الطرف الأول";
       p2Label.textContent = "الطرف الثاني: المشتري أو المتنازل إليه:";
-      w2Label.textContent = "وكيل الطرف الثاني (";
+      w2Label.textContent = "وكيل الطرف الثاني";
     }
 
     if (actionValue === "مبادلة") {
@@ -974,19 +1096,89 @@
       const dest = document.getElementById(pair[1]);
       if (src && dest) dest.value = src.value;
     });
+
+    // Mirror proxy state & highlight to reversed section
+    const w2Checked = document.getElementById("w2_check").checked;
+    const revP1 = document.getElementById("rev_p1_block");
+    const revW1 = document.getElementById("rev_w1_block");
+    if (w2Checked) {
+      revW1.style.display = "block";
+      revP1.classList.remove("important-party");
+      revW1.classList.add("important-party");
+    } else {
+      revW1.style.display = "none";
+      revW1.classList.remove("important-party");
+      revP1.classList.add("important-party");
+    }
+
+    const w1Checked = document.getElementById("w1_check").checked;
+    const revP2 = document.getElementById("rev_p2_block");
+    const revW2 = document.getElementById("rev_w2_block");
+    if (w1Checked) {
+      revW2.style.display = "block";
+      revP2.classList.remove("important-party");
+      revW2.classList.add("important-party");
+    } else {
+      revW2.style.display = "none";
+      revW2.classList.remove("important-party");
+      revP2.classList.add("important-party");
+    }
   }
 
-  // 6. Print & Export PDF Logic (Synchronous call preserves user gesture)
+  // 7. Print & Export PDF Logic (Hides unselected checkboxes + synchronous print)
   function applyPrintClasses() {
     if (window.innerWidth <= 768) {
       document.body.classList.add('mobile-print');
     } else {
       document.body.classList.remove('mobile-print');
     }
+
+    // Hide unselected proxy blocks
+    if (!document.getElementById('w1_check').checked) {
+      document.getElementById('w1_block').classList.add('print-hide');
+    }
+    if (!document.getElementById('w2_check').checked) {
+      document.getElementById('w2_block').classList.add('print-hide');
+    }
+
+    // Hide unselected social aid checkboxes & unselected aid options
+    [1, 2].forEach(function(num) {
+      const aidCheck = document.getElementById('aid_check_' + num);
+      const aidRow = document.getElementById('aid_row_' + num);
+      if (aidCheck && aidRow && !aidCheck.checked) {
+        aidRow.classList.add('print-hide');
+      } else {
+        document.querySelectorAll('input[name="aid_amount_' + num + '"]').forEach(function(r) {
+          if (!r.checked) {
+            const lbl = r.closest('.checkbox-item');
+            if (lbl) lbl.classList.add('print-hide');
+          }
+        });
+      }
+    });
+
+    // Hide unselected action_type radios
+    document.querySelectorAll('input[name="action_type"]').forEach(function(r) {
+      if (!r.checked) {
+        const lbl = r.closest('.checkbox-item');
+        if (lbl) lbl.classList.add('print-hide');
+      }
+    });
+
+    // Hide unselected property_desc & broker_status options and their related data
+    document.querySelectorAll('.printable-option').forEach(function(opt) {
+      const radio = opt.querySelector('input[type="radio"]');
+      if (radio && !radio.checked) {
+        opt.classList.add('print-hide');
+      }
+    });
   }
 
   function cleanupPrintClasses() {
     document.body.classList.remove('mobile-print');
+    document.querySelectorAll('.print-hide').forEach(function(el) {
+      el.classList.remove('print-hide');
+    });
   }
 
   window.addEventListener('beforeprint', applyPrintClasses);
@@ -1003,7 +1195,7 @@
     setTimeout(cleanupPrintClasses, 2000);
   }
 
-  // 7. Signature Canvas Logic
+  // 8. Signature Canvas Logic
   function setupSignature(canvasId) {
     const canvas = document.getElementById(canvasId);
     if (!canvas) return;
@@ -1064,10 +1256,11 @@
     ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
 
-  // 8. Initialize App
+  // 9. Initialize App
   window.onload = function() {
     setupSignature('sig1');
     setupSignature('sig2');
   };
-</script></body>
+</script>
+ </body>
 </html>
